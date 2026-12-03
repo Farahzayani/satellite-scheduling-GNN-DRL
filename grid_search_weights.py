@@ -9,6 +9,9 @@ journalises pour une analyse de front de Pareto.
 import csv
 import random
 import time
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
 
 import torch
 
@@ -119,3 +122,89 @@ if __name__ == "__main__":
     print(f"\nMeilleur triplet (metrique de reference {REF_WEIGHTS}) : "
           f"({best['w1']}, {best['w2']}, {best['w3']}) -> {best['ref_score']:.2f}")
     print("Relancer train_generalize.py avec WEIGHTS = ce triplet, N_EPISODES = 2000.")
+
+# ------------------------------------------------------------------
+# 5. FRONT DE PARETO EN 3D
+# ------------------------------------------------------------------
+
+# Recharger les resultats du sweep
+df = pd.read_csv("weight_sweep_results.csv")
+
+def is_dominated(row, data):
+    for _, other in data.iterrows():
+        if (
+            other["kpi_priority"] >= row["kpi_priority"]
+            and other["kpi_delay"] <= row["kpi_delay"]
+            and other["kpi_E"] <= row["kpi_E"]
+            and (
+                other["kpi_priority"] > row["kpi_priority"]
+                or other["kpi_delay"] < row["kpi_delay"]
+                or other["kpi_E"] < row["kpi_E"]
+            )
+        ):
+            return True
+    return False
+
+
+df["pareto"] = ~df.apply(
+    lambda row: is_dominated(row, df), axis=1
+)
+
+pareto = df[df["pareto"]]
+
+# Identifier le meilleur score de reference
+best = df.loc[df["ref_score"].idxmax()]
+
+# Affichage des solutions Pareto
+print("\n===== FRONT DE PARETO =====")
+print(pareto[
+    ["w1", "w2", "w3", "kpi_priority",
+     "kpi_delay", "kpi_E", "ref_score"]
+].to_string(index=False))
+
+# Figure 3D
+fig = plt.figure(figsize=(10, 8))
+ax = fig.add_subplot(111, projection="3d")
+
+# Solutions dominees
+ax.scatter(
+    df.loc[~df["pareto"], "kpi_priority"],
+    df.loc[~df["pareto"], "kpi_delay"],
+    df.loc[~df["pareto"], "kpi_E"],
+    color="lightgray",
+    s=65,
+    label="Solutions dominees"
+)
+
+# Solutions non dominees
+ax.scatter(
+    pareto["kpi_priority"],
+    pareto["kpi_delay"],
+    pareto["kpi_E"],
+    color="green",
+    s=120,
+    edgecolors="black",
+    label="Front de Pareto"
+)
+
+# Meilleur score de reference
+ax.scatter(
+    best["kpi_priority"],
+    best["kpi_delay"],
+    best["kpi_E"],
+    color="red",
+    marker="*",
+    s=300,
+    label="Meilleur score de reference"
+)
+
+ax.set_xlabel("Priority acquired (max)")
+ax.set_ylabel("Total delay (min)")
+ax.set_zlabel("Imbalance E (min)")
+
+ax.set_title("Front de Pareto - Optimisation multi-objectif")
+ax.legend()
+
+plt.tight_layout()
+plt.savefig("03_pareto_front.png", dpi=300)
+plt.show()
