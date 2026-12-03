@@ -79,7 +79,7 @@ def gap_pct(reward, reward_cp_sat):
 
 if __name__ == "__main__":
     agent = DDQNAgent(seed=0)
-    agent.online.load_state_dict(torch.load(f"best_DDQN_1_{CLASSE}.pt")) 
+    agent.online.load_state_dict(torch.load(f"best_DDQN_3_{CLASSE}.pt")) 
     agent.online.eval()
 
     rows = []   # une ligne par instance de test 
@@ -147,7 +147,7 @@ if __name__ == "__main__":
     plt.legend()
     plt.grid(alpha=0.3, axis="y")
     plt.tight_layout()
-    plt.savefig(f"boxplot_gap_2_{CLASSE}.png", dpi=150)
+    plt.savefig(f"boxplot_gap_3_{CLASSE}.png", dpi=150)
     plt.show()
 
     # -----------------------------------------------------------
@@ -167,5 +167,5 @@ if __name__ == "__main__":
     plt.legend()
     plt.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig(f"comparison_per_instance_2_{CLASSE}.png", dpi=150)
+    plt.savefig(f"comparison_per_instance_3_{CLASSE}.png", dpi=150)
     plt.show()
