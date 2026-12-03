@@ -15,6 +15,46 @@ Transition = namedtuple(
 )
 
 
+class RunningRewardNormalizer:
+    """
+    Normalisation adaptative des recompenses (Welford).
+
+    par echantillon la moyenne et l'ecart-type
+    glissants de TOUTES les recompenses rencontrees pendant
+    l'entrainement. On stocke les
+    recompenses BRUTES dans le buffer, et on normalise au moment
+    de la LECTURE (train_step)
+    """
+
+    def __init__(self, clip: float = 10.0):
+        self.count = 0
+        self.mean = 0.0
+        self.M2 = 0.0               # somme des ecarts au carre (Welford)
+        self.clip = clip            # borne les valeurs extremes
+
+    def update(self, x: float):
+        """Appele a CHAQUE recompense brute observee."""
+        self.count += 1
+        delta = x - self.mean
+        self.mean += delta / self.count
+        self.M2 += delta * (x - self.mean)
+
+    @property
+    def std(self) -> float:
+        if self.count < 2:
+            return 1.0              # pas assez de donnees -> pas de division dangereuse
+        return max((self.M2 / (self.count - 1)) ** 0.5, 1e-8)
+
+    def normalize(self, x: float) -> float:
+        r = (x - self.mean) / self.std
+        return max(-self.clip, min(self.clip, r))   # clip a +/-10
+
+    def state_dict(self):
+        return {"count": self.count, "mean": self.mean, "M2": self.M2}
+
+    def load_state_dict(self, d):
+        self.count, self.mean, self.M2 = d["count"], d["mean"], d["M2"]
+
 class DQNNet(nn.Module):
     """Regroupe l'encodeur GNN + la tete Q en un seul module. On instancie cette
     classe deux fois : une fois pour le reseau "online" (entraine a chaque pas),
@@ -61,18 +101,18 @@ class ReplayBuffer:
 
 
 class DDQNAgent:
-    def __init__(self, hidden_dim=32, heads=4, n_layers=2, lr=1e-3, gamma=0.99,
+    def __init__(self, hidden_dim=32, heads=4, n_layers=2, lr=5e-4, gamma=0.99,
                  buffer_capacity=20000, target_update_every=200, seed=0):
         self.online = DQNNet(hidden_dim, heads, n_layers)
         self.target = DQNNet(hidden_dim, heads, n_layers)
         self.target.load_state_dict(self.online.state_dict())     
-
         self.optimizer = torch.optim.Adam(self.online.parameters(), lr=lr)
         self.gamma = gamma                       # facteur d'actualisation
         self.buffer = ReplayBuffer(buffer_capacity)
         self.rng = random.Random(seed)
         self.target_update_every = target_update_every
         self.train_steps = 0
+        self.reward_norm = RunningRewardNormalizer(clip=10.0)
 
     # ------------------------------------------------------------------
     # SELECTION D'ACTION (epsilon-greedy)
@@ -87,7 +127,7 @@ class DDQNAgent:
 
         graph = build_hetero_graph(env)
 
-        if self.rng.random() < epsilon:
+        if epsilon > 0 and self.rng.random() < epsilon:
             return self.rng.choice(valid_actions), graph
 
         pairs = [(a[1], a[2]) for a in valid_actions]
@@ -103,6 +143,7 @@ class DDQNAgent:
         
         if action[0] != "acquire":
             return
+        self.reward_norm.update(reward)
         rid, sid = action[1], action[2]
 
         if done:
@@ -119,7 +160,7 @@ class DDQNAgent:
     # ------------------------------------------------------------------
     # UNE ETAPE D'ENTRAINEMENT (sur un mini-batch echantillonne du buffer)
     # ------------------------------------------------------------------
-    def train_step(self, batch_size=32,min_buffer_size=500):
+    def train_step(self, batch_size=32,min_buffer_size=250):
         if len(self.buffer) < min_buffer_size:
             return None
         batch = self.buffer.sample(batch_size, self.rng)
@@ -127,7 +168,7 @@ class DDQNAgent:
         losses = []
         for tr in batch:
             q_sa = self.online.score_pairs(tr.graph, [(tr.rid, tr.sid)])[0]
-
+            r = self.reward_norm.normalize(tr.reward)
             if tr.done or not tr.next_valid_pairs:
                 target = torch.tensor(float(tr.reward))
             else:
@@ -136,7 +177,7 @@ class DDQNAgent:
                     online_next_scores = self.online.score_pairs(tr.next_graph, tr.next_valid_pairs)
                     best_next_idx = int(torch.argmax(online_next_scores))
                     target_next_scores = self.target.score_pairs(tr.next_graph, tr.next_valid_pairs)
-                    target = tr.reward + self.gamma * target_next_scores[best_next_idx]
+                    target = r + self.gamma * target_next_scores[best_next_idx]
 
             losses.append(F.smooth_l1_loss(q_sa, target))   #Huber Loss (Smooth L1 Loss) 
 
