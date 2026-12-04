@@ -35,7 +35,7 @@ class SatelliteSchedulingEnv:
 
     def __init__(self, requests: List[Request], satellites: List[Satellite],
                  ground_stations: List[GroundStation], horizon: float,
-                 weights: Tuple[float, float, float] = (1.0, 0.1, 0.05),
+                 weights: Tuple[float, float, float] = (0.05649717514124294,0.0018275178833578726, 0.49293208794457355)  ,
                  max_steps: int = 1000, seed: int = None):
         self.requests_init = requests
         self.satellites_init = satellites

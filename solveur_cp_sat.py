@@ -30,7 +30,7 @@ N_REQUESTS = 10
 N_SATELLITES =2
 N_GROUND_STATIONS = 2
 HORIZON = 600.0
-WEIGHTS = (1.0, 0.05, 0.3)      # (alpha1 profit, alpha2 delai, alpha3 equilibrage)
+WEIGHTS = (0.05649717514124294,0.0018275178833578726, 0.49293208794457355)      # (alpha1 profit, alpha2 delai, alpha3 equilibrage)
 # ===========================================================
 
 TIME_SCALE = 10     # resolution 1/TIME_SCALE min pour les temps
