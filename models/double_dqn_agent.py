@@ -118,7 +118,7 @@ class DDQNAgent:
     # ------------------------------------------------------------------
     # UNE ETAPE D'ENTRAINEMENT (sur un mini-batch echantillonne du buffer)
     # ------------------------------------------------------------------
-    def train_step(self, batch_size=64,min_buffer_size=250):
+    def train_step(self, batch_size=32,min_buffer_size=250):
         if len(self.buffer) < min_buffer_size:
             return None
         batch = self.buffer.sample(batch_size, self.rng)

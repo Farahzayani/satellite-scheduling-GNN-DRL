@@ -28,12 +28,12 @@ from core.instance_generator import generate_instance
 from simulator.simulator import SatelliteSchedulingEnv
 from models.double_dqn_agent import DDQNAgent
 
-CLASSE = "S"                     # classe de taille utilisee pour cette phase d'entrainement
-WEIGHTS = (0.05649717514124294,0.0018275178833578726, 0.49293208794457355)  
+CLASSE = "M"                     # classe de taille utilisee pour cette phase d'entrainement
+WEIGHTS = (0.0546448087431694,0.001742010799845036, 0.43650417170913275)  
 
-N_EPISODES = 2000 
+N_EPISODES = 1500
 EPSILON_START, EPSILON_END, EPSILON_DECAY = 1.0, 0.05, 0.05 ** (1 / N_EPISODES)
-BATCH_SIZE = 64
+BATCH_SIZE = 32
 EVAL_EVERY = 5
 
 
@@ -133,13 +133,13 @@ if __name__ == "__main__":
                 )
             if val_reward > best_val:
                 best_val = val_reward
-                torch.save(agent.online.state_dict(), f"best_DDQN_8_{CLASSE}.pt")
+                torch.save(agent.online.state_dict(), f"best_DDQN_9_{CLASSE}.pt")
 
     print(f"\nMeilleure recompense de validation obtenue : {best_val:.2f}")
-    print(f"Poids sauvegardes dans best_DDQN_8_{CLASSE}.pt")
+    print(f"Poids sauvegardes dans best_DDQN_9_{CLASSE}.pt")
 
     # --- sauvegarde CSV (pour comparer plus tard avec d'autres variantes/classes) ---
-    with open(f"history_8_{CLASSE}.csv", "w", newline="") as f:
+    with open(f"history_9_{CLASSE}.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["episode", "reward_val"])
         writer.writerows(history)
@@ -156,5 +156,5 @@ if __name__ == "__main__":
     plt.legend()
     plt.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig(f"DDQN_generalization_8_{CLASSE}.png", dpi=150)
+    plt.savefig(f"DDQN_generalization_9_{CLASSE}.png", dpi=150)
     plt.show()

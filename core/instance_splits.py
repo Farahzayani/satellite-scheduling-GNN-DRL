@@ -18,7 +18,7 @@ TAILLE_CLASSES = {
 TRAIN_SEEDS = list(range(0, 100))          # 100 instances d'entrainement
 
 # --- seeds de validation ---
-VAL_SEEDS = list(range(100, 110))          # 10 instances de validation
+VAL_SEEDS = list(range(100, 130))          # 30 instances de validation
 
 # --- seeds de test ---
 TEST_SEEDS = list(range(200, 220))         # 20 instances de test
