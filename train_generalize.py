@@ -28,10 +28,10 @@ from core.instance_generator import generate_instance
 from simulator.simulator import SatelliteSchedulingEnv
 from models.double_dqn_agent import DDQNAgent
 
-CLASSE = "M"                     # classe de taille utilisee pour cette phase d'entrainement
+CLASSE = "L"                     # classe de taille utilisee pour cette phase d'entrainement
 WEIGHTS = (0.0546448087431694,0.001742010799845036, 0.43650417170913275)  
 
-N_EPISODES = 1500
+N_EPISODES = 1200
 EPSILON_START, EPSILON_END, EPSILON_DECAY = 1.0, 0.05, 0.05 ** (1 / N_EPISODES)
 BATCH_SIZE = 32
 EVAL_EVERY = 5
