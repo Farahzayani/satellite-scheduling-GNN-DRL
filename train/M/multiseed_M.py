@@ -24,14 +24,13 @@ import time
 
 from core.instance_splits import TAILLE_CLASSES, TRAIN_SEEDS, VAL_SEEDS
 
-from core.instance_generator import generate_instance
+from core.instanc_generator import generate_instance
 from simulator.simulator import SatelliteSchedulingEnv
 from models.double_dqn_agent import DDQNAgent
-
 CLASSE = "M"                     # classe de taille utilisee pour cette phase d'entrainement
-WEIGHTS = (0.05649717514124294,0.0018275178833578726, 0.49293208794457355)  
+WEIGHTS = (0.05263157894736842,0.002362718962030994, 0.10481858457338683)  
 
-N_EPISODES = 1500 
+N_EPISODES = 1200 
 EPSILON_START, EPSILON_END, EPSILON_DECAY = 1.0, 0.05, 0.05 ** (1 / N_EPISODES)
 BATCH_SIZE = 32
 EVAL_EVERY = 5
@@ -65,7 +64,7 @@ def evaluate_on_seeds(agent, seeds):
 
 def train_one_run(run_seed):
     """Entraîne un agent avec une seed de reproductibilité donnée."""
-
+    t_run_start = time.perf_counter()
     # Reproductibilité de chaque entraînement
     torch.manual_seed(run_seed)
     random.seed(run_seed)
@@ -149,12 +148,12 @@ def train_one_run(run_seed):
                 best_val = val_reward
                 torch.save(
                     agent.online.state_dict(),
-                    f"BEST_DDQN_seed{run_seed}_{CLASSE}.pt"
+                    f"BEST_DDQN_seed{run_seed}_{CLASSE}_1.pt"
                 )
 
     # Historique propre à ce run
     with open(
-        f"history_DDQN_seed{run_seed}_{CLASSE}.csv",
+        f"history_DDQN_seed{run_seed}_{CLASSE}_1.csv",
         "w",
         newline=""
     ) as f:
@@ -166,12 +165,18 @@ def train_one_run(run_seed):
         f"\nRun {run_seed} terminé | "
         f"Meilleure validation={best_val:.4f}"
     )
+    training_time = time.perf_counter() - t_run_start
 
-    return train_history, history
+    print(
+        f"Temps d'entraînement du run {run_seed} : "
+        f"{training_time / 60:.2f} minutes"
+    )
+
+    return train_history, history, training_time
 
 
 if __name__ == "__main__":
-
+    all_training_times = []
     RUN_SEEDS = [0, 1, 2]
     all_histories = {}
     all_train_histories = {}
@@ -182,13 +187,21 @@ if __name__ == "__main__":
         print(f"DEBUT DU RUN {run_seed}")
         print("=" * 60)
 
-        train_history, val_history = train_one_run(run_seed)
+        train_history, val_history , training_time = train_one_run(run_seed)
 
+        all_training_times.append(training_time)
         all_train_histories[run_seed] = train_history
         all_histories[run_seed] = val_history
 
     # Vérifier que les trois courbes ont les mêmes épisodes
     episodes = [e for e, _ in all_histories[RUN_SEEDS[0]]]
+    mean_time = np.mean(all_training_times)
+    std_time = np.std(all_training_times, ddof=1)
+
+    print("\n--- Temps d'entraînement ---")
+    print(f"Classe : {CLASSE}")
+    print(f"Moyenne : {mean_time / 60:.2f} min")
+    print(f"Écart-type : {std_time / 60:.2f} min")
 
     for seed in RUN_SEEDS:
         assert [e for e, _ in all_histories[seed]] == episodes
@@ -204,7 +217,7 @@ if __name__ == "__main__":
 
     # CSV récapitulatif
     with open(
-        f"HISTORY_DDQN_3seeds_{CLASSE}.csv",
+        f"HISTORY_DDQN_3seeds_{CLASSE}_1.csv",
         "w",
         newline=""
     ) as f:
@@ -217,8 +230,17 @@ if __name__ == "__main__":
             "mean_reward",
             "std_reward"
         ])
+    with open(f"training_time_{CLASSE}.csv", "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["classe", "run_seed", "temps_secondes"])
+
+        for seed, duration in zip(RUN_SEEDS, all_training_times):
+            writer.writerow([CLASSE, seed, duration])
+
+        writer.writerow(["Moyenne", "", mean_time])
+        writer.writerow(["Ecart-type", "", std_time])
     with open(
-        f"history_train_seed{run_seed}_{CLASSE}.csv",
+        f"history_train_seed{run_seed}_{CLASSE}_1.csv",
         "w",
         newline=""
     ) as f:
@@ -274,7 +296,7 @@ if __name__ == "__main__":
     plt.tight_layout()
 
     plt.savefig(
-        f"DDQN_3SEEDS_{CLASSE}.png",
+        f"DDQN_3SEEDS_{CLASSE}_1.png",
         dpi=150
     )
     plt.show()
@@ -302,5 +324,5 @@ if __name__ == "__main__":
     plt.legend()
     plt.grid(alpha=0.3)
     plt.tight_layout()
-    plt.savefig("DDQN_training_3seeds_S.png", dpi=150)
+    plt.savefig("DDQN_training_3seeds_M_1.png", dpi=150)
     plt.show()
