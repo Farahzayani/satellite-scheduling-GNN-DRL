@@ -171,7 +171,7 @@ def choose_delay_limit(rows, delai_max):
 # ---------------------------------------------------------------------------
 # Sorties
 # ---------------------------------------------------------------------------
-def save_outputs(rows, csv_path="balayage_poids.csv", fig_path="front_poids.png"):
+def save_outputs(rows, csv_path="balayage_poids_1.csv", fig_path="front_poids_1.png"):
     with open(csv_path, "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         wr.writeheader()
@@ -204,7 +204,7 @@ def print_table(rows):
               f'{r["profit_frac"]:>8.2f}{r["desequilibre_frac"]:>9.2f}  {"*" if r["pareto"] else ""}')
 
 
-def plot_ternary_kpis(rows, path="ternaire_kpis.png"):
+def plot_ternary_kpis(rows, path="ternaire_kpis_1.png"):
     """Trois cartes sur le simplexe des poids (profit, delai moyen, desequilibre). Sommets : w1 (profit) en bas a
     gauche, w2 (delai) en bas a droite, w3 (equilibre) en haut. Points colores par valeur du KPI, SANS
     interpolation (les plans etant constants par morceaux, une interpolation donnerait des degrades trompeurs)."""
@@ -246,7 +246,7 @@ def solver_cpsat(reqs, sats, gs, hor, alpha):
 
 if __name__ == "__main__":
     # Exemple : classe S, 10 instances de validation, CP-SAT. Adaptez les imports a votre arborescence.
-    from core.instance_generator import generate_instance
+    from core.instanc_generator import generate_instance
     from core.instance_splits import TAILLE_CLASSES, VAL_SEEDS
     p = TAILLE_CLASSES["S"]
     instances = [generate_instance(n_requests=p["n_requests"], n_satellites=p["n_satellites"],

@@ -20,7 +20,7 @@ Notes:
 from ortools.sat.python import cp_model
 import math 
 
-from core.instance_generator import generate_instance
+from core.instanc_generator import generate_instance
 from simulator.simulator import SatelliteSchedulingEnv
 from heuristics.baselines import greedy_priority_policy, fcfs_policy, run_episode
 
