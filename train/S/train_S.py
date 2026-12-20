@@ -143,7 +143,6 @@ if __name__ == "__main__":
         writer = csv.writer(f)
         writer.writerow(["episode", "reward_val"])
         writer.writerows(history)
-
     # --- courbe de generalisation ---
     episodes = [e for e, _ in history]
     rewards = [r for _, r in history]
