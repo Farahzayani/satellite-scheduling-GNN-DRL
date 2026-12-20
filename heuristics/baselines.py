@@ -45,7 +45,7 @@ def run_episode(env, policy_fn, rng=None, verbose=False):
 
 
 #vérification pour récompense négative 
-from core.instance_generator import generate_instance
+from core.instanc_generator import generate_instance
 from simulator.simulator import SatelliteSchedulingEnv
 
 requests, satellites, ground_stations, horizon = generate_instance(
