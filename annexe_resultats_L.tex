@@ -1,0 +1,37 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Résultats détaillés par instance de test, classe S (récompense totale ; en gras, le meilleur agent ou heuristique). CP-SAT a atteint le statut OPTIMAL sur 20/20 instances.}
+\label{tab:annexe_S}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccrr|rrrrr}
+\toprule
+\multicolumn{2}{c}{} & \multicolumn{2}{c|}{CP-SAT} & \multicolumn{5}{c}{Agent et heuristiques} \\
+ID & Statut & Obj. & Temps (s) & Double DQN & DDQN + LS & Greedy & FCFS & Random \\
+\midrule
+1 & O & 3,76 & 20,3 & $-$0,53 & \textbf{1,12} & $-$3,89 & $-$23,73 & $-$3,10 \\
+2 & O & 3,80 & 20,9 & $-$0,91 & \textbf{1,01} & $-$5,34 & $-$70,47 & $-$1,69 \\
+3 & O & 4,64 & 16,0 & $-$0,82 & \textbf{1,04} & $-$0,62 & $-$18,76 & $-$1,01 \\
+4 & O & 5,80 & 22,9 & $-$0,44 & \textbf{1,13} & $-$1,00 & $-$15,14 & $-$1,55 \\
+5 & O & 4,55 & 12,8 & $-$0,06 & \textbf{0,76} & $-$2,50 & $-$45,67 & $-$0,30 \\
+6 & O & 3,76 & 12,5 & $-$0,30 & \textbf{0,31} & $-$3,18 & $-$27,55 & $-$0,61 \\
+7 & O & 4,51 & 21,8 & $-$0,50 & \textbf{0,59} & $-$0,27 & $-$33,64 & $-$3,82 \\
+8 & O & 3,94 & 17,7 & $-$0,21 & \textbf{1,45} & $-$0,85 & $-$22,64 & $-$1,33 \\
+9 & O & 4,62 & 26,8 & $-$1,50 & \textbf{0,01} & $-$2,36 & $-$79,62 & $-$2,22 \\
+10 & O & 5,99 & 19,9 & $-$0,06 & \textbf{0,85} & $-$1,20 & $-$11,11 & $-$0,72 \\
+11 & O & 4,91 & 38,5 & $-$0,51 & \textbf{1,15} & $-$2,51 & $-$16,82 & $-$1,77 \\
+12 & O & 3,85 & 24,6 & $-$0,58 & \textbf{0,20} & $-$2,64 & $-$20,03 & $-$3,25 \\
+13 & O & 4,80 & 15,8 & $-$0,98 & \textbf{1,26} & $-$1,61 & $-$14,40 & $-$1,42 \\
+14 & O & 5,50 & 23,6 & $-$0,19 & \textbf{1,40} & $-$3,68 & $-$20,50 & $-$0,75 \\
+15 & O & 5,47 & 27,9 & $-$1,22 & \textbf{1,38} & $-$2,69 & $-$20,90 & $-$0,19 \\
+16 & O & 5,30 & 15,0 & $-$0,47 & \textbf{0,92} & $-$0,40 & $-$43,88 & $-$3,50 \\
+17 & O & 5,21 & 37,9 & $-$0,53 & \textbf{1,42} & $-$0,04 & $-$21,62 & $-$0,66 \\
+18 & O & 4,46 & 17,6 & $-$0,67 & \textbf{1,06} & $-$1,10 & $-$16,64 & $-$0,26 \\
+19 & O & 5,45 & 10,3 & $-$0,14 & \textbf{0,76} & 0,12 & $-$79,47 & $-$3,13 \\
+20 & O & 4,66 & 23,8 & $-$0,61 & \textbf{0,80} & $-$3,17 & $-$11,75 & $-$0,67 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Moyenne}} & \textbf{4,75} & \textbf{21,3} & \textbf{$-$0,56} & \textbf{0,93} & \textbf{$-$1,95} & \textbf{$-$30,72} & \textbf{$-$1,60} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

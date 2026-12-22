@@ -6,6 +6,7 @@ Produit :
   - detailed_results_<CLASSE>.csv   : detail par instance, analogue a Table A.1
   - un tableau imprime dans la console : statistiques agregees
     (min/Q1/mediane/moyenne/Q3/max) du gap (%) par rapport a CP-SAT,
+    - runtime_<CLASSE>.csv : temps de calcul 
 """
 
 import csv
@@ -24,7 +25,7 @@ from solveur_cp_sat import solve_exact
 from models.double_dqn_agent import DDQNAgent 
 from heuristics.ls import make_ctx, get_plan, improve_plan
 CLASSE = "L"
-WEIGHTS = (0.0546448087431694,0.001742010799845036, 0.43650417170913275)
+WEIGHTS = (0.05263157894736842,0.002362718962030994, 0.10481858457338683)  
 
 
 def make_instance(seed, classe=CLASSE):
